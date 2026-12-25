@@ -193,7 +193,13 @@ D=$(mktemp -d) && git clone --quiet . "$D" && cd "$D" && python3 scripts/mutatio
 
 ## Verification
 
-__VERIFICATION__
+The local checks below ran on the source of this release, library commit `6cf806d`, before it was squashed into the release commit (same Swift sources and tests).
+
+- **Clean build and tests** (Xcode 27.3, Swift 6.4.4): `rm -rf .build`, then `swift build -Xswiftc -warnings-as-errors` (debug and release) with no warnings, and `swift test -Xswiftc -warnings-as-errors`: **81 tests, 0 failures**.
+- **Mutation check**, in a clean clone: `python3 scripts/mutation-test.py` changed one comparison, clamp or early exit at a time, rebuilt and re-ran the suite: **144 of 144 mutants killed**, none survived, none failed to build. The script's docstring names the code paths deliberately left without a mutant and why.
+- **Simulator**: the library has no app. The [companion demo](https://github.com/rajatslakhina/guided-generation-guarantee-router-demo-app), built against this source as a local package (demo commit `2b600fe`), was launched on an iOS Simulator (Xcode 27.3) once per scenario, plus a second route of the schema-miss scenario: 8 launches, each still running when its screenshot was taken. Its run against this release, resolved from GitHub, is recorded in the demo's v1.0.0 release notes.
+- **CI** ([Actions](https://github.com/rajatslakhina/guided-generation-guarantee-router/actions)), on each push to `main` and on pull requests: `swift build` (debug and release) and `swift test` with warnings as errors on the `macos-26` image's default Xcode; then, in parallel, the same on `macos-15` with Xcode 16.4 selected and asserted (the oldest Xcode this README claims), and an `xcodebuild` build for `generic/platform=iOS Simulator`. Each job's result on the release commit is in the [v1.0.0 release notes](https://github.com/rajatslakhina/guided-generation-guarantee-router/releases/tag/v1.0.0).
+- **Not run**: no real model was called (no Claude, Bedrock or Foundation Models request); the adapters in the tests and the demo replay hand-written responses.
 
 ## License
 
